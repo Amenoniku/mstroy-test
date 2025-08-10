@@ -1,0 +1,417 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TreeStore Debug</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        .test-section {
+            margin-bottom: 30px;
+            padding: 20px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+        }
+        .test-result {
+            background: #f5f5f5;
+            padding: 10px;
+            margin: 10px 0;
+            border-radius: 3px;
+            font-family: monospace;
+            white-space: pre-wrap;
+        }
+        .success { background: #d4edda; color: #155724; }
+        .error { background: #f8d7da; color: #721c24; }
+        button {
+            background: #007bff;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 3px;
+            cursor: pointer;
+            margin: 5px;
+        }
+        button:hover { background: #0056b3; }
+        #fileInput { margin: 10px 0; }
+        table { width: 100%; border-collapse: collapse; margin: 10px 0; }
+        th, td { border: 1px solid #ddd; padding: 8px; text-align: left; }
+        th { background-color: #f2f2f2; }
+    </style>
+</head>
+<body>
+    <h1>TreeStore Debug Tool</h1>
+
+    <div class="test-section">
+        <h2>Sample Data Test</h2>
+        <button onclick="testSampleData()">Test Sample Data</button>
+        <div id="sampleResult" class="test-result"></div>
+    </div>
+
+    <div class="test-section">
+        <h2>File Upload Test</h2>
+        <input type="file" id="fileInput" accept=".json">
+        <button onclick="testFileUpload()">Load and Test File</button>
+        <div id="fileResult" class="test-result"></div>
+    </div>
+
+    <div class="test-section">
+        <h2>Performance Test</h2>
+        <button onclick="testPerformance()">Run Performance Tests</button>
+        <div id="perfResult" class="test-result"></div>
+    </div>
+
+    <div class="test-section">
+        <h2>Data Visualization</h2>
+        <div id="dataTable"></div>
+    </div>
+
+    <script>
+        // TreeStore implementation
+        class TreeStore {
+            constructor(items = []) {
+                this.items = [];
+                this.itemsMap = new Map();
+                this.childrenMap = new Map();
+                this.parentMap = new Map();
+                this.setItems(items);
+            }
+
+            rebuildMaps() {
+                this.itemsMap.clear();
+                this.childrenMap.clear();
+                this.parentMap.clear();
+
+                for (const item of this.items) {
+                    this.itemsMap.set(item.id, item);
+                }
+
+                for (const item of this.items) {
+                    if (item.parent !== null) {
+                        if (!this.childrenMap.has(item.parent)) {
+                            this.childrenMap.set(item.parent, []);
+                        }
+                        this.childrenMap.get(item.parent).push(item);
+
+                        const parent = this.itemsMap.get(item.parent);
+                        if (parent) {
+                            this.parentMap.set(item.id, parent);
+                        }
+                    }
+                }
+            }
+
+            getAll() {
+                return [...this.items];
+            }
+
+            getItem(id) {
+                return this.itemsMap.get(id) || null;
+            }
+
+            getChildren(id) {
+                return this.childrenMap.get(id) || [];
+            }
+
+            getAllChildren(id) {
+                const result = [];
+                const directChildren = this.getChildren(id);
+
+                for (const child of directChildren) {
+                    result.push(child);
+                    result.push(...this.getAllChildren(child.id));
+                }
+
+                return result;
+            }
+
+            getAllParents(id) {
+                const result = [];
+                let current = this.getItem(id);
+
+                while (current) {
+                    result.push(current);
+                    if (current.parent === null) break;
+                    current = this.parentMap.get(current.id) || null;
+                }
+
+                return result;
+            }
+
+            getRootItems() {
+                return this.items.filter(item => item.parent === null);
+            }
+
+            hasChildren(id) {
+                return this.childrenMap.has(id) && this.childrenMap.get(id).length > 0;
+            }
+
+            getItemCategory(id) {
+                return this.hasChildren(id) ? 'Группа' : 'Элемент';
+            }
+
+            setItems(items) {
+                this.items = [...items];
+                this.rebuildMaps();
+            }
+
+            addItem(item) {
+                if (this.itemsMap.has(item.id)) {
+                    throw new Error(`Item with id ${item.id} already exists`);
+                }
+
+                if (item.parent !== null && !this.itemsMap.has(item.parent)) {
+                    throw new Error(`Parent with id ${item.parent} does not exist`);
+                }
+
+                this.items.push(item);
+                this.rebuildMaps();
+            }
+
+            removeItem(id) {
+                const item = this.getItem(id);
+                if (!item) return;
+
+                const allChildren = this.getAllChildren(id);
+                const idsToRemove = new Set([id, ...allChildren.map(child => child.id)]);
+
+                this.items = this.items.filter(item => !idsToRemove.has(item.id));
+                this.rebuildMaps();
+            }
+
+            updateItem(updatedItem) {
+                const existingItemIndex = this.items.findIndex(item => item.id === updatedItem.id);
+                if (existingItemIndex === -1) {
+                    throw new Error(`Item with id ${updatedItem.id} does not exist`);
+                }
+
+                if (updatedItem.parent !== null &&
+                    !this.itemsMap.has(updatedItem.parent) &&
+                    updatedItem.parent !== updatedItem.id) {
+                    throw new Error(`Parent with id ${updatedItem.parent} does not exist`);
+                }
+
+                if (updatedItem.parent !== null && updatedItem.parent !== updatedItem.id) {
+                    const parentChain = this.getAllParents(updatedItem.parent);
+                    if (parentChain.some(parent => parent.id === updatedItem.id)) {
+                        throw new Error('Circular reference detected');
+                    }
+                }
+
+                this.items[existingItemIndex] = updatedItem;
+                this.rebuildMaps();
+            }
+        }
+
+        // Sample data
+        const sampleData = [
+            { id: 1, parent: null, label: 'Айтем 1' },
+            { id: '2', parent: 1, label: 'Айтем 2' },
+            { id: 3, parent: 1, label: 'Айтем 3' },
+            { id: 4, parent: '2', label: 'Айтем 4' },
+            { id: 5, parent: '2', label: 'Айтем 5' },
+            { id: 6, parent: '2', label: 'Айтем 6' },
+            { id: 7, parent: 4, label: 'Айтем 7' },
+            { id: 8, parent: 4, label: 'Айтем 8' }
+        ];
+
+        let currentTreeStore = null;
+
+        function log(elementId, message, type = 'info') {
+            const element = document.getElementById(elementId);
+            const className = type === 'success' ? 'success' : type === 'error' ? 'error' : '';
+            element.innerHTML = `<div class="${className}">${message}</div>`;
+        }
+
+        function testSampleData() {
+            try {
+                console.log('Testing sample data...');
+                const store = new TreeStore(sampleData);
+                currentTreeStore = store;
+
+                let result = 'TreeStore Tests:\n\n';
+
+                // Test getAll
+                result += `getAll(): ${store.getAll().length} items\n`;
+
+                // Test getItem
+                result += `getItem(1): ${JSON.stringify(store.getItem(1))}\n`;
+                result += `getItem('2'): ${JSON.stringify(store.getItem('2'))}\n`;
+
+                // Test getChildren
+                result += `getChildren(1): ${store.getChildren(1).length} children\n`;
+                result += `getChildren('2'): ${store.getChildren('2').length} children\n`;
+
+                // Test getAllChildren
+                result += `getAllChildren(1): ${store.getAllChildren(1).length} total children\n`;
+
+                // Test getAllParents
+                result += `getAllParents(7): ${store.getAllParents(7).map(p => p.label).join(' -> ')}\n`;
+
+                // Test categories
+                result += `Category of item 1: ${store.getItemCategory(1)}\n`;
+                result += `Category of item 7: ${store.getItemCategory(7)}\n`;
+
+                // Test root items
+                result += `Root items: ${store.getRootItems().length}\n`;
+
+                log('sampleResult', result, 'success');
+                renderDataTable(store);
+
+            } catch (error) {
+                log('sampleResult', `Error: ${error.message}`, 'error');
+            }
+        }
+
+        function testFileUpload() {
+            const fileInput = document.getElementById('fileInput');
+            const file = fileInput.files[0];
+
+            if (!file) {
+                log('fileResult', 'Please select a file first', 'error');
+                return;
+            }
+
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                try {
+                    const data = JSON.parse(e.target.result);
+
+                    if (!Array.isArray(data)) {
+                        throw new Error('File must contain an array');
+                    }
+
+                    // Validate structure
+                    for (const item of data) {
+                        if (!item.hasOwnProperty('id') ||
+                            !item.hasOwnProperty('parent') ||
+                            !item.hasOwnProperty('label')) {
+                            throw new Error('Each item must have id, parent, and label');
+                        }
+                    }
+
+                    const store = new TreeStore(data);
+                    currentTreeStore = store;
+
+                    let result = `File loaded successfully!\n`;
+                    result += `Total items: ${store.getAll().length}\n`;
+                    result += `Root items: ${store.getRootItems().length}\n`;
+                    result += `Structure:\n`;
+
+                    store.getRootItems().forEach(root => {
+                        result += `- ${root.label} (${store.getItemCategory(root.id)})\n`;
+                        const children = store.getAllChildren(root.id);
+                        result += `  Total descendants: ${children.length}\n`;
+                    });
+
+                    log('fileResult', result, 'success');
+                    renderDataTable(store);
+
+                } catch (error) {
+                    log('fileResult', `Error loading file: ${error.message}`, 'error');
+                }
+            };
+
+            reader.readAsText(file);
+        }
+
+        function testPerformance() {
+            try {
+                // Create large dataset
+                const largeData = [];
+                for (let i = 1; i <= 1000; i++) {
+                    largeData.push({
+                        id: i,
+                        parent: i === 1 ? null : Math.floor((i-1)/10) + 1,
+                        label: `Item ${i}`
+                    });
+                }
+
+                let result = 'Performance Tests (1000 items):\n\n';
+
+                // Test initialization
+                const initStart = performance.now();
+                const store = new TreeStore(largeData);
+                const initTime = performance.now() - initStart;
+                result += `Initialization: ${initTime.toFixed(2)}ms\n`;
+
+                // Test getItem
+                const getItemStart = performance.now();
+                for (let i = 0; i < 100; i++) {
+                    store.getItem(Math.floor(Math.random() * 1000) + 1);
+                }
+                const getItemTime = performance.now() - getItemStart;
+                result += `100x getItem: ${getItemTime.toFixed(2)}ms (${(getItemTime/100).toFixed(3)}ms avg)\n`;
+
+                // Test getChildren
+                const getChildrenStart = performance.now();
+                for (let i = 0; i < 50; i++) {
+                    store.getChildren(Math.floor(Math.random() * 100) + 1);
+                }
+                const getChildrenTime = performance.now() - getChildrenStart;
+                result += `50x getChildren: ${getChildrenTime.toFixed(2)}ms (${(getChildrenTime/50).toFixed(3)}ms avg)\n`;
+
+                // Test getAllChildren
+                const getAllChildrenStart = performance.now();
+                for (let i = 0; i < 10; i++) {
+                    store.getAllChildren(Math.floor(Math.random() * 10) + 1);
+                }
+                const getAllChildrenTime = performance.now() - getAllChildrenStart;
+                result += `10x getAllChildren: ${getAllChildrenTime.toFixed(2)}ms (${(getAllChildrenTime/10).toFixed(3)}ms avg)\n`;
+
+                result += `\nTotal items: ${store.getAll().length}\n`;
+                result += `Root items: ${store.getRootItems().length}\n`;
+
+                log('perfResult', result, 'success');
+
+            } catch (error) {
+                log('perfResult', `Performance test failed: ${error.message}`, 'error');
+            }
+        }
+
+        function renderDataTable(store) {
+            const tableDiv = document.getElementById('dataTable');
+
+            if (!store) {
+                tableDiv.innerHTML = '<p>No data to display</p>';
+                return;
+            }
+
+            const items = store.getAll();
+
+            if (items.length === 0) {
+                tableDiv.innerHTML = '<p>No items in store</p>';
+                return;
+            }
+
+            let html = '<h3>Current Data</h3>';
+            html += '<table>';
+            html += '<tr><th>ID</th><th>Parent</th><th>Label</th><th>Category</th><th>Children Count</th></tr>';
+
+            items.forEach(item => {
+                const children = store.getChildren(item.id);
+                html += `<tr>`;
+                html += `<td>${item.id}</td>`;
+                html += `<td>${item.parent === null ? '—' : item.parent}</td>`;
+                html += `<td>${item.label}</td>`;
+                html += `<td>${store.getItemCategory(item.id)}</td>`;
+                html += `<td>${children.length}</td>`;
+                html += `</tr>`;
+            });
+
+            html += '</table>';
+            tableDiv.innerHTML = html;
+        }
+
+        // Auto-test on load
+        window.onload = function() {
+            console.log('Debug page loaded');
+            testSampleData();
+        };
+    </script>
+</body>
+</html>
