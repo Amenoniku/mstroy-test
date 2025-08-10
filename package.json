@@ -5,7 +5,14 @@
   "private": true,
   "scripts": {
     "serve": "vue-cli-service serve",
+    "serve:mobile": "vue-cli-service serve --config vue.mobile.config.js",
     "build": "vue-cli-service build",
+    "build:mobile": "vue-cli-service build --config vue.mobile.config.js",
+    "cordova:prepare": "npm run build:mobile && cp -r dist-mobile/* mstroy-mobile/www/",
+    "cordova:build": "npm run cordova:prepare && cd mstroy-mobile && cordova build",
+    "cordova:build:android": "npm run cordova:prepare && cd mstroy-mobile && cordova build android",
+    "cordova:run:android": "npm run cordova:prepare && cd mstroy-mobile && cordova run android",
+    "cordova:serve": "cd mstroy-mobile && cordova serve",
     "lint": "vue-cli-service lint",
     "test:unit": "vue-cli-service test:unit"
   },

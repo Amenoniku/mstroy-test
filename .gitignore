@@ -143,14 +143,57 @@ Thumbs.db
 .Trashes
 ehthumbs.db
 
-# Cordova specific (for future mobile builds)
-platforms/
-plugins/
-www/
+# Cordova specific
+mstroy-mobile/platforms/
+mstroy-mobile/plugins/
+mstroy-mobile/www/
+mstroy-mobile/node_modules/
+
+# Cordova build artifacts
+mstroy-mobile/platforms/android/app/build/outputs/apk/
+mstroy-mobile/platforms/android/app/build/outputs/aab/
+*.ipa
+*.xcarchive
+*.app
+*.dSYM/
+
+# Generated APK files in project root
+mstroy-treeview-*.apk
+
+# Android build files
+*.ap_
+*.dex
+local.properties
+proguard/
+bin/
+gen/
+out/
+build/
+.gradle/
+gradle-wrapper.properties
+
+# iOS build files
+*.pbxuser
+*.perspective
+*.perspectivev3
+*.mode1v3
+*.mode2v3
+xcuserdata/
+DerivedData/
+*.hmap
+*.ipa
+*.xcuserstate
+project.xcworkspace/
+
+# Mobile dist directories
+dist-mobile/
 
 # Test coverage
 coverage/
 .coverage
+
+# Shell scripts
+*.sh
 
 # Jest
 jest-results.json

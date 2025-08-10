@@ -37,20 +37,20 @@ import TreeTable from "@/components/TreeTable.vue";
 import { TreeStore } from "@/classes/TreeStore";
 import { TreeItem, FileDataset, ViewMode } from "@/types";
 
-// Reactive state
+// Реактивное состояние
 const datasets = ref<FileDataset[]>([]);
 const currentDatasetIndex = ref<number>(-1);
 const viewMode = ref<ViewMode>("view");
 const treeStore = ref<TreeStore>(new TreeStore());
 
-// Computed properties
+// Вычисляемые свойства
 const currentDataset = computed(() =>
   currentDatasetIndex.value >= 0
     ? datasets.value[currentDatasetIndex.value]
     : null
 );
 
-// Watch for dataset changes to update TreeStore
+// Отслеживание изменений датасета для обновления TreeStore
 watch(
   currentDataset,
   (newDataset) => {
@@ -70,7 +70,7 @@ watch(
   { immediate: true }
 );
 
-// Methods
+// Методы
 const handleAddDataset = (file: File) => {
   const reader = new FileReader();
   reader.onload = (e) => {
@@ -80,12 +80,12 @@ const handleAddDataset = (file: File) => {
 
       console.log("Loaded data:", data);
 
-      // Validate data structure
+      // Проверка структуры данных
       if (!Array.isArray(data)) {
         throw new Error("File must contain an array of items");
       }
 
-      // Validate each item has required properties
+      // Проверка наличия обязательных свойств у каждого элемента
       for (const item of data) {
         if (
           !Object.prototype.hasOwnProperty.call(item, "id") ||
@@ -102,12 +102,12 @@ const handleAddDataset = (file: File) => {
         name: file.name,
         data,
         dateAdded: new Date(),
-        saved: false, // In browser mode, files are never saved
+        saved: false, // В браузерном режиме файлы никогда не сохраняются
       };
 
       console.log("Created dataset:", newDataset);
 
-      // Add to beginning of array (newest first)
+      // Добавление в начало массива (новые первыми)
       datasets.value.unshift(newDataset);
       currentDatasetIndex.value = 0;
 
@@ -140,12 +140,12 @@ const handleRemoveDataset = (index: number) => {
   if (index >= 0 && index < datasets.value.length) {
     datasets.value.splice(index, 1);
 
-    // Adjust current dataset index
+    // Корректировка индекса текущего датасета
     if (currentDatasetIndex.value === index) {
-      // If removing current dataset, switch to first available or none
+      // Если удаляется текущий датасет, переключаемся на первый доступный или на отсутствие
       currentDatasetIndex.value = datasets.value.length > 0 ? 0 : -1;
     } else if (currentDatasetIndex.value > index) {
-      // If removing dataset before current, adjust index
+      // Если удаляется датасет перед текущим, корректируем индекс
       currentDatasetIndex.value--;
     }
   }

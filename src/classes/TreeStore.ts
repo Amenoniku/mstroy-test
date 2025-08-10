@@ -1,4 +1,4 @@
-import { TreeItem } from '@/types';
+import { TreeItem } from "@/types";
 
 export class TreeStore {
   private items: TreeItem[] = [];
@@ -11,28 +11,28 @@ export class TreeStore {
   }
 
   /**
-   * Rebuilds internal maps for fast lookup
+   * Перестраивает внутренние карты для быстрого поиска
    */
   private rebuildMaps(): void {
     this.itemsMap.clear();
     this.childrenMap.clear();
     this.parentMap.clear();
 
-    // Build items map
+    // Создание карты элементов
     for (const item of this.items) {
       this.itemsMap.set(item.id, item);
     }
 
-    // Build children and parent maps
+    // Создание карт детей и родителей
     for (const item of this.items) {
       if (item.parent !== null) {
-        // Add to children map
+        // Добавление в карту детей
         if (!this.childrenMap.has(item.parent)) {
           this.childrenMap.set(item.parent, []);
         }
         this.childrenMap.get(item.parent)!.push(item);
 
-        // Add to parent map
+        // Добавление в карту родителей
         const parent = this.itemsMap.get(item.parent);
         if (parent) {
           this.parentMap.set(item.id, parent);
@@ -42,29 +42,29 @@ export class TreeStore {
   }
 
   /**
-   * Returns the original array of elements
+   * Возвращает исходный массив элементов
    */
   getAll(): TreeItem[] {
     return [...this.items];
   }
 
   /**
-   * Takes element id and returns the element object itself
+   * Принимает id элемента и возвращает сам объект элемента
    */
   getItem(id: string | number): TreeItem | null {
     return this.itemsMap.get(id) || null;
   }
 
   /**
-   * Takes element id and returns array of elements that are children of the element with given id
-   * If element has no children, returns empty array
+   * Принимает id элемента и возвращает массив элементов, которые являются детьми элемента с данным id
+   * Если у элемента нет детей, возвращает пустой массив
    */
   getChildren(id: string | number): TreeItem[] {
     return this.childrenMap.get(id) || [];
   }
 
   /**
-   * Takes element id and returns array of elements that are direct children + all their children recursively
+   * Принимает id элемента и возвращает массив элементов, которые являются прямыми детьми + все их дети рекурсивно
    */
   getAllChildren(id: string | number): TreeItem[] {
     const result: TreeItem[] = [];
@@ -79,8 +79,8 @@ export class TreeStore {
   }
 
   /**
-   * Takes element id and returns array of parent elements chain from the element to root
-   * Order is important: from given element to root
+   * Принимает id элемента и возвращает массив цепочки родительских элементов от элемента до корня
+   * Порядок важен: от данного элемента до корня
    */
   getAllParents(id: string | number): TreeItem[] {
     const result: TreeItem[] = [];
@@ -98,15 +98,15 @@ export class TreeStore {
   }
 
   /**
-   * Takes new element object and adds it to the storage structure
+   * Принимает новый объект элемента и добавляет его в структуру хранения
    */
   addItem(item: TreeItem): void {
-    // Check if item with this id already exists
+    // Проверка существования элемента с данным id
     if (this.itemsMap.has(item.id)) {
       throw new Error(`Item with id ${item.id} already exists`);
     }
 
-    // Validate parent exists if specified
+    // Проверка существования родителя, если указан
     if (item.parent !== null && !this.itemsMap.has(item.parent)) {
       throw new Error(`Parent with id ${item.parent} does not exist`);
     }
@@ -116,7 +116,7 @@ export class TreeStore {
   }
 
   /**
-   * Takes element id and removes corresponding element and all its children from storage
+   * Принимает id элемента и удаляет соответствующий элемент и всех его детей из хранилища
    */
   removeItem(id: string | number): void {
     const item = this.getItem(id);
@@ -124,36 +124,40 @@ export class TreeStore {
       return;
     }
 
-    // Get all children to remove them too
+    // Получение всех детей для их удаления
     const allChildren = this.getAllChildren(id);
-    const idsToRemove = new Set([id, ...allChildren.map(child => child.id)]);
+    const idsToRemove = new Set([id, ...allChildren.map((child) => child.id)]);
 
-    // Remove items from main array
-    this.items = this.items.filter(item => !idsToRemove.has(item.id));
+    // Удаление элементов из основного массива
+    this.items = this.items.filter((item) => !idsToRemove.has(item.id));
     this.rebuildMaps();
   }
 
   /**
-   * Takes updated item object and updates the item in storage
+   * Принимает обновленный объект элемента и обновляет элемент в хранилище
    */
   updateItem(updatedItem: TreeItem): void {
-    const existingItemIndex = this.items.findIndex(item => item.id === updatedItem.id);
+    const existingItemIndex = this.items.findIndex(
+      (item) => item.id === updatedItem.id
+    );
     if (existingItemIndex === -1) {
       throw new Error(`Item with id ${updatedItem.id} does not exist`);
     }
 
-    // Validate parent exists if specified and is not the item itself
-    if (updatedItem.parent !== null &&
-        !this.itemsMap.has(updatedItem.parent) &&
-        updatedItem.parent !== updatedItem.id) {
+    // Проверка существования родителя, если указан, и что это не сам элемент
+    if (
+      updatedItem.parent !== null &&
+      !this.itemsMap.has(updatedItem.parent) &&
+      updatedItem.parent !== updatedItem.id
+    ) {
       throw new Error(`Parent with id ${updatedItem.parent} does not exist`);
     }
 
-    // Prevent circular references
+    // Предотвращение циклических ссылок
     if (updatedItem.parent !== null && updatedItem.parent !== updatedItem.id) {
       const parentChain = this.getAllParents(updatedItem.parent);
-      if (parentChain.some(parent => parent.id === updatedItem.id)) {
-        throw new Error('Circular reference detected');
+      if (parentChain.some((parent) => parent.id === updatedItem.id)) {
+        throw new Error("Circular reference detected");
       }
     }
 
@@ -162,7 +166,7 @@ export class TreeStore {
   }
 
   /**
-   * Takes array of items for reinitializing storage with new data
+   * Принимает массив элементов для переинициализации хранилища с новыми данными
    */
   setItems(items: TreeItem[]): void {
     this.items = [...items];
@@ -170,23 +174,23 @@ export class TreeStore {
   }
 
   /**
-   * Get root items (items with parent === null)
+   * Получение корневых элементов (элементы с parent === null)
    */
   getRootItems(): TreeItem[] {
-    return this.items.filter(item => item.parent === null);
+    return this.items.filter((item) => item.parent === null);
   }
 
   /**
-   * Check if item has children
+   * Проверка наличия детей у элемента
    */
   hasChildren(id: string | number): boolean {
     return this.childrenMap.has(id) && this.childrenMap.get(id)!.length > 0;
   }
 
   /**
-   * Get item category based on whether it has children
+   * Получение категории элемента на основе наличия детей
    */
-  getItemCategory(id: string | number): 'Группа' | 'Элемент' {
-    return this.hasChildren(id) ? 'Группа' : 'Элемент';
+  getItemCategory(id: string | number): "Группа" | "Элемент" {
+    return this.hasChildren(id) ? "Группа" : "Элемент";
   }
 }

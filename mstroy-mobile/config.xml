@@ -1,0 +1,64 @@
+<?xml version='1.0' encoding='utf-8'?>
+<widget id="com.mstroy.treeview" version="1.0.0" xmlns="http://www.w3.org/ns/widgets" xmlns:cdv="http://cordova.apache.org/ns/1.0">
+    <name>MStroy TreeView</name>
+    <description>
+        MStroy TreeView - приложение для работы с иерархическими данными.
+        Поддерживает загрузку JSON файлов, древовидное отображение данных,
+        режимы просмотра и редактирования.
+    </description>
+    <author email="dev@mstroy.com" href="https://mstroy.com">
+        MStroy Development Team
+    </author>
+    <content src="index.html" />
+
+    <!-- Global preferences -->
+    <preference name="Orientation" value="default" />
+    <preference name="target-device" value="universal" />
+    <preference name="fullscreen" value="false" />
+    <preference name="webviewbounce" value="false" />
+    <preference name="UIWebViewBounce" value="false" />
+    <preference name="DisallowOverscroll" value="true" />
+    <preference name="android-minSdkVersion" value="22" />
+    <preference name="android-targetSdkVersion" value="35" />
+    <preference name="BackupWebStorage" value="local" />
+    <preference name="AndroidPersistentFileLocation" value="Internal" />
+
+    <!-- Android specific preferences -->
+    <platform name="android">
+        <preference name="Scheme" value="https" />
+        <preference name="AndroidXEnabled" value="true" />
+
+        <!-- Simple icon -->
+        <icon density="mdpi" src="res/android/icon/drawable-mdpi-icon.png" />
+        <icon density="hdpi" src="res/android/icon/drawable-hdpi-icon.png" />
+        <icon density="xhdpi" src="res/android/icon/drawable-xhdpi-icon.png" />
+        <icon density="xxhdpi" src="res/android/icon/drawable-xxhdpi-icon.png" />
+    </platform>
+
+    <!-- iOS specific preferences -->
+    <platform name="ios">
+        <preference name="CordovaWebViewEngine" value="CDVWKWebView" />
+        <preference name="WKWebViewOnly" value="true" />
+
+        <!-- Simple icons -->
+        <icon height="57" src="res/ios/icon/icon.png" width="57" />
+        <icon height="114" src="res/ios/icon/icon@2x.png" width="114" />
+        <icon height="120" src="res/ios/icon/icon-60@2x.png" width="120" />
+        <icon height="180" src="res/ios/icon/icon-60@3x.png" width="180" />
+    </platform>
+
+    <!-- Browser platform -->
+    <platform name="browser">
+        <preference name="ShowSplashScreen" value="false" />
+    </platform>
+
+    <!-- Access rules -->
+    <access origin="*" />
+    <allow-intent href="http://*/*" />
+    <allow-intent href="https://*/*" />
+    <allow-intent href="tel:*" />
+    <allow-intent href="sms:*" />
+    <allow-intent href="mailto:*" />
+    <allow-intent href="geo:*" />
+    <allow-navigation href="*" />
+</widget>

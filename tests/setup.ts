@@ -1,22 +1,23 @@
-// Jest setup file for Vue 3 + TypeScript testing
+// Файл настройки Jest для тестирования Vue 3 + TypeScript
 
-// import { config } from '@vue/test-utils';
+// импортировать { config } из '@vue/test-utils';
+// (раскомментируйте при необходимости)
 
-// Mock ResizeObserver which is used by AgGrid but not available in jsdom
+// Мокаем ResizeObserver, который используется AgGrid, но недоступен в jsdom
 global.ResizeObserver = jest.fn().mockImplementation(() => ({
   observe: jest.fn(),
   unobserve: jest.fn(),
   disconnect: jest.fn(),
 }));
 
-// Mock IntersectionObserver
+// Мокаем IntersectionObserver
 global.IntersectionObserver = jest.fn().mockImplementation(() => ({
   observe: jest.fn(),
   unobserve: jest.fn(),
   disconnect: jest.fn(),
 }));
 
-// Mock window.matchMedia
+// Мокаем window.matchMedia
 Object.defineProperty(window, "matchMedia", {
   writable: true,
   value: jest.fn().mockImplementation((query) => ({
@@ -31,7 +32,7 @@ Object.defineProperty(window, "matchMedia", {
   })),
 });
 
-// Mock File and FileReader for file upload tests
+// Мокаем File и FileReader для тестов загрузки файлов
 global.File = class MockFile {
   constructor(bits, filename, options = {}) {
     this.bits = bits;
@@ -77,13 +78,13 @@ global.FileReader = class MockFileReader {
   }
 };
 
-// Mock console methods to reduce noise in test output
+// Мокаем методы консоли для уменьшения шума в выводе тестов
 const originalError = console.error;
 const originalWarn = console.warn;
 
 beforeAll(() => {
   console.error = jest.fn((message) => {
-    // Only suppress AG Grid related warnings/errors
+    // Подавляем только предупреждения/ошибки, связанные с AG Grid
     if (
       typeof message === "string" &&
       (message.includes("AG Grid") ||
@@ -96,7 +97,7 @@ beforeAll(() => {
   });
 
   console.warn = jest.fn((message) => {
-    // Only suppress AG Grid related warnings
+    // Подавляем только предупреждения, связанные с AG Grid
     if (
       typeof message === "string" &&
       (message.includes("AG Grid") ||
@@ -114,9 +115,9 @@ afterAll(() => {
   console.warn = originalWarn;
 });
 
-// Global test utilities
+// Глобальные утилиты для тестов
 global.testUtils = {
-  // Helper to create mock tree items
+  // Хелпер для создания моковых элементов дерева
   createMockTreeItems: () => [
     { id: 1, parent: null, label: "Айтем 1" },
     { id: "2", parent: 1, label: "Айтем 2" },
@@ -128,7 +129,7 @@ global.testUtils = {
     { id: 8, parent: 4, label: "Айтем 8" },
   ],
 
-  // Helper to create mock file
+  // Хелпер для создания мокового файла
   createMockFile: (
     content,
     filename = "test.json",

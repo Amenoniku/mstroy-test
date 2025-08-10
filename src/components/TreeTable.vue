@@ -102,10 +102,10 @@ const sortedItems = computed(() => {
   const allItems = props.treeStore.getAll();
   const result: TreeItem[] = [];
 
-  // Get root items first
+  // Сначала получаем корневые элементы
   const rootItems = props.treeStore.getRootItems();
 
-  // Recursively add items in tree order
+  // Рекурсивно добавляем элементы в древовидном порядке
   function addItemsRecursively(
     items: TreeItem[],
     parentId: string | number | null = null
@@ -115,7 +115,7 @@ const sortedItems = computed(() => {
     filteredItems.forEach((item) => {
       result.push(item);
 
-      // If item is expanded, add its children
+      // Если элемент развернут, добавляем его детей
       if (isExpanded(item.id)) {
         const children = props.treeStore.getChildren(item.id);
         if (children.length > 0) {
@@ -191,7 +191,7 @@ function addChild(parentId: string | number): void {
     label: `Новый дочерний элемент ${newId}`,
   };
 
-  // Auto-expand parent to show new child
+  // Автоматически разворачиваем родителя для показа нового ребенка
   expandedItems.value.add(parentId);
 
   emit("item-added", newItem);
@@ -208,10 +208,10 @@ function removeItem(id: string | number): void {
 }
 
 function generateNewId(): string {
-  return `item_${Date.now()}_${Math.random().toString(36).substr(2, 5)}`;
+  return `${Date.now()}_${Math.random().toString(36).substr(2, 5)}`;
 }
 
-// Auto-expand root items initially
+// Автоматически разворачиваем корневые элементы изначально
 setTimeout(() => {
   props.treeStore.getRootItems().forEach((item) => {
     expandedItems.value.add(item.id);
@@ -350,7 +350,7 @@ setTimeout(() => {
   transform: scale(1.1);
 }
 
-/* Editable content */
+/* Редактируемый контент */
 [contenteditable] {
   background: #fff;
   border: 1px solid transparent;
@@ -365,7 +365,7 @@ setTimeout(() => {
   background: #f8f9fa;
 }
 
-/* Mobile responsiveness */
+/* Адаптивность для мобильных устройств */
 @media (max-width: 768px) {
   .table-container {
     max-height: 500px;
@@ -388,7 +388,7 @@ setTimeout(() => {
 @media (max-width: 480px) {
   .data-table th:nth-child(1),
   .data-table td:nth-child(1) {
-    display: none; /* Hide ID column on very small screens */
+    display: none; /* Скрываем колонку ID на очень маленьких экранах */
   }
 }
 </style>

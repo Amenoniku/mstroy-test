@@ -3,7 +3,7 @@ import { TreeStore } from "@/classes/TreeStore";
 import Header from "@/components/Header.vue";
 import { FileDataset, ViewMode } from "@/types";
 
-// Mock AG Grid to avoid issues in tests
+// Мокаем AG Grid, чтобы избежать проблем в тестах
 jest.mock("ag-grid-vue3", () => ({
   AgGridVue: {
     name: "AgGridVue",
@@ -35,16 +35,19 @@ describe("Header Component", () => {
     viewMode: "view" as ViewMode,
   };
 
+  // Выполняется перед каждым тестом
   beforeEach(() => {
     wrapper = mount(Header, {
       props: defaultProps,
     });
   });
 
+  // Выполняется после каждого теста
   afterEach(() => {
     wrapper.unmount();
   });
 
+  // Проверка рендеринга
   describe("Rendering", () => {
     it("should render the header with title", () => {
       expect(wrapper.find(".app-title").text()).toBe("MStroy TreeView");
@@ -68,6 +71,7 @@ describe("Header Component", () => {
     });
   });
 
+  // Проверка выбора датасета
   describe("Dataset Selection", () => {
     it("should display current dataset in selector", () => {
       const selector = wrapper.find(".dataset-select");
@@ -76,7 +80,7 @@ describe("Header Component", () => {
 
     it("should show warning icon for unsaved datasets", () => {
       const options = wrapper.findAll("option");
-      const firstOption = options[1]; // Skip disabled option
+      const firstOption = options[1]; // Пропускаем отключённую опцию
       expect(firstOption.text()).toContain("test1.json");
       expect(firstOption.text()).toContain("⚠️");
     });
@@ -97,15 +101,16 @@ describe("Header Component", () => {
     });
   });
 
+  // Проверка загрузки файла
   describe("File Upload", () => {
     it("should trigger file input when add dataset button is clicked", async () => {
       const fileInput = wrapper.find('input[type="file"]');
       const addButton = wrapper.find('[data-testid="add-dataset-btn"]');
 
-      // Mock click method
+      // Мокаем метод click
       const clickSpy = jest.spyOn(fileInput.element, "click");
       clickSpy.mockImplementation(() => {
-        // Mock implementation
+        // Мок реализация
       });
 
       await addButton.trigger("click");
@@ -133,6 +138,7 @@ describe("Header Component", () => {
     });
   });
 
+  // Проверка переключения режима
   describe("Mode Toggle", () => {
     it("should show correct button text for view mode", () => {
       const toggleButton = wrapper.find('[data-testid="toggle-mode-btn"]');
@@ -159,6 +165,7 @@ describe("Header Component", () => {
     });
   });
 
+  // Проверка удаления датасета
   describe("Dataset Removal", () => {
     it("should show remove button in edit mode", async () => {
       await wrapper.setProps({ viewMode: "edit" });
@@ -174,7 +181,7 @@ describe("Header Component", () => {
     it("should emit remove-dataset when remove button is clicked and confirmed", async () => {
       await wrapper.setProps({ viewMode: "edit" });
 
-      // Mock window.confirm
+      // Мокаем window.confirm
       const confirmSpy = jest.spyOn(window, "confirm");
       confirmSpy.mockReturnValue(true);
 
@@ -190,7 +197,7 @@ describe("Header Component", () => {
     it("should not emit remove-dataset when removal is cancelled", async () => {
       await wrapper.setProps({ viewMode: "edit" });
 
-      // Mock window.confirm
+      // Мокаем window.confirm
       const confirmSpy = jest.spyOn(window, "confirm");
       confirmSpy.mockReturnValue(false);
 
@@ -203,9 +210,10 @@ describe("Header Component", () => {
     });
   });
 
+  // Проверка адаптивности
   describe("Responsive Design", () => {
     it("should apply mobile styles correctly", () => {
-      // Test mobile CSS classes exist
+      // Проверяем, что мобильные CSS классы существуют
       expect(wrapper.find(".header-content").exists()).toBe(true);
       expect(wrapper.find(".header-left").exists()).toBe(true);
       expect(wrapper.find(".header-center").exists()).toBe(true);
@@ -213,6 +221,7 @@ describe("Header Component", () => {
     });
   });
 
+  // Проверка граничных случаев
   describe("Edge Cases", () => {
     it("should handle empty datasets array", async () => {
       await wrapper.setProps({ datasets: [], currentDataset: null });
@@ -242,8 +251,8 @@ describe("Header Component", () => {
 
       await fileInput.trigger("change");
 
-      // After the change event, the input value should be cleared
-      // This is handled in the component's handleFileChange method
+      // После события change значение input должно быть очищено
+      // Это реализовано в методе handleFileChange компонента
       expect(fileInput.element.value).toBe("");
     });
   });
@@ -252,15 +261,17 @@ describe("Header Component", () => {
 describe("TreeStore Integration", () => {
   let treeStore: TreeStore;
 
+  // Выполняется перед каждым тестом
   beforeEach(() => {
     treeStore = new TreeStore(global.testUtils.createMockTreeItems());
   });
 
+  // Проверка производительности
   describe("Performance Tests", () => {
     it("should handle TreeStore operations efficiently", () => {
       const start = performance.now();
 
-      // Test multiple operations
+      // Тестируем несколько операций
       treeStore.getItem(1);
       treeStore.getChildren("2");
       treeStore.getAllChildren(1);
@@ -270,28 +281,30 @@ describe("TreeStore Integration", () => {
       const end = performance.now();
       const duration = end - start;
 
-      // Should complete within 10ms
+      // Должно завершиться менее чем за 10мс
       expect(duration).toBeLessThan(10);
     });
 
+    // Проверка целостности данных при модификациях
     it("should maintain data integrity during modifications", () => {
       const initialCount = treeStore.getAll().length;
 
-      // Add item
+      // Добавление элемента
       treeStore.addItem({ id: "new", parent: 1, label: "New Item" });
       expect(treeStore.getAll().length).toBe(initialCount + 1);
 
-      // Update item
+      // Обновление элемента
       treeStore.updateItem({ id: "new", parent: 1, label: "Updated Item" });
       expect(treeStore.getItem("new")?.label).toBe("Updated Item");
 
-      // Remove item
+      // Удаление элемента
       treeStore.removeItem("new");
       expect(treeStore.getAll().length).toBe(initialCount);
       expect(treeStore.getItem("new")).toBeNull();
     });
   });
 
+  // Проверка обработки ошибок
   describe("Error Handling", () => {
     it("should handle invalid data gracefully", () => {
       expect(() => {
